@@ -373,7 +373,167 @@ namespace appSapei.Controllers
 			}
 		}
 
-		public PartialViewResult ContratoDocenteAsimilados(string psPeriodo, string psRFC)
+        //contrato dinamico obtiene la plantilla mediante RegresaPlantillaContrato, construye la ruta del archivo rdlc y dependiendo de la clave_tipo llama a un método diferente para generar el contrato, finalmente regresa la vista parcial con el visor de pdf
+        public PartialViewResult ContratoDinamico(int psID)
+        {
+            try
+            {
+                ReportesGenerales loReporte =
+                    new ReportesGenerales(
+                        SesionSapei.Sistema
+                    );
+
+                Personal loPersonal =
+                    new Personal(
+                        SesionSapei.Sistema
+                    );
+
+
+                DataTable loPlantilla =
+                    loPersonal.RegresaPlantillaContrato(
+                        psID
+                    );
+
+
+                if (
+                    loPlantilla == null ||
+                    loPlantilla.Rows.Count == 0 ||
+                    loPlantilla.Rows[0]["archivo_rdlc"]
+                        == DBNull.Value
+                )
+                {
+                    throw new Exception(
+                        "No existe una plantilla de contrato configurada para esta solicitud."
+                    );
+                }
+
+
+                string lsArchivoRDLC =
+                    Convert.ToString(
+                        loPlantilla.Rows[0][
+                            "archivo_rdlc"
+                        ]
+                    );
+
+
+                string lsClaveTipo =
+                    Convert.ToString(
+                        loPlantilla.Rows[0][
+                            "clave_tipo"
+                        ]
+                    );
+
+
+                string path =
+                    Path.Combine(
+                        Server.MapPath(
+                            "~/Reportes/RDLC/DocumentosOficiales/"
+                        ),
+                        lsArchivoRDLC
+                    );
+
+
+                loReporte.RutaReportes = path;
+
+
+                byte[] laReporte;
+
+
+                switch (lsClaveTipo)
+                {
+                    case "CIN":
+
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoCertificacionesIngles(
+                                    psID
+                                );
+
+                        break;
+
+						/*
+
+                    //agregamos el case del contrato de globales ingles
+                    case "GSL":
+
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoGlobalesIngles(
+                                    psID
+                                );
+
+                        break;
+
+                    //agregamos el case de contrato de maestria
+                    case "MAE":
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoMaestria(
+                                    psID
+                                );
+                        break;
+
+                    //agregamos el case de contrato de segunda lengua
+                    case "SLE":
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoSegundaLengua(
+                                    psID
+                                );
+                        break;
+
+                    //agregamos el case de contrato de propedeutico
+                    case "CPR":
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoPropedeutico(
+                                    psID
+                                );
+                        break;
+					*/
+
+                    default:
+
+                        throw new Exception(
+                            "El tipo de contrato aún no está implementado en el generador dinámico."
+                        );
+                }
+
+
+                ViewData["pdfbase64"] =
+                    Convert.ToBase64String(
+                        laReporte
+                    );
+
+                ViewData["mensaje"] =
+                    "Documento generado correctamente";
+
+
+                return PartialView(
+                    "../Generales/VisorPDF"
+                );
+            }
+            catch (Exception ex)
+            {
+                Sapei.Framework
+                    .Utilerias
+                    .Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+                ViewData["mensaje"] =
+                    "Error al descargar reporte";
+
+                return PartialView(
+                    "AvisosGenerales",
+                    "Generales"
+                );
+            }
+        }
+
+
+
+        public PartialViewResult ContratoDocenteAsimilados(string psPeriodo, string psRFC)
 		{
 			try
 			{
