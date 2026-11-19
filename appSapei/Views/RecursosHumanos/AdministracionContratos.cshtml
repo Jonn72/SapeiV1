@@ -1,0 +1,837 @@
+﻿
+@{
+    ViewBag.Title = "AdministracionContratos";
+}
+
+
+@using System.Data
+
+@{
+    DataTable tabla =
+        ViewData["TablaContratos"]
+        as DataTable;
+}
+
+
+<div class="page-title">
+
+    <div class="title_left">
+
+        <h3>
+            Administración
+            <small>
+                de contratos
+            </small>
+        </h3>
+
+    </div>
+
+</div>
+
+
+<div class="clearfix"></div>
+
+
+<div class="x_panel">
+
+    <div class="x_title">
+
+        <h2>
+            Tipos y plantillas
+            de contrato
+        </h2>
+
+        <div class="clearfix"></div>
+
+    </div>
+
+
+    <div class="x_content">
+
+
+        <div class="table-responsive">
+
+            <table class="
+                table
+                table-striped
+                table-bordered
+            ">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Tipo de contrato
+                        </th>
+
+                        <th style="width: 330px;">
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @if (tabla != null)
+                    {
+                        foreach (DataRow fila in tabla.Rows)
+                        {
+                            int idTipoContrato =
+                                Convert.ToInt32(
+                                    fila["id_tipo_contrato"]
+                                );
+
+                            int cantidadPlantillas =
+                                Convert.ToInt32(
+                                    fila["cantidad_plantillas"]
+                                );
+
+
+                            <tr>
+
+                                <td>
+
+                                    @fila["tipo_contrato"]
+
+                                </td>
+
+
+                                <td>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs"
+                                            onclick="abrirEditarContrato(
+                                    @idTipoContrato
+                                )">
+
+                                        EDITAR CONTRATO
+
+                                    </button>
+
+
+                                    <button type="button"
+                                            class="btn btn-info btn-xs"
+                                            disabled="disabled">
+
+                                        VISTA PREVIA
+
+                                    </button>
+
+
+                                    <button type="button"
+                                            class="btn btn-danger btn-xs"
+                                            disabled="disabled">
+
+                                        ELIMINAR
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="modal fade"
+             id="modalEditarContrato"
+             tabindex="-1"
+             role="dialog">
+
+            <div class="modal-dialog modal-lg"
+                 role="document">
+
+                <div class="modal-content">
+
+
+                    <div class="modal-header">
+
+                        <button type="button"
+                                class="close"
+                                data-dismiss="modal">
+
+                            <span>
+                                &times;
+                            </span>
+
+                        </button>
+
+
+                        <h4 class="modal-title">
+
+                            Editar contrato
+
+                        </h4>
+
+                    </div>
+
+
+                    <div class="modal-body"
+                         id="contenidoEditarContrato">
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-default"
+                                data-dismiss="modal">
+
+                            CERRAR
+
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // =========================================================
+    // ABRIR MODAL DE EDITAR CONTRATO
+    // =========================================================
+
+    function abrirEditarContrato(idTipoContrato) {
+
+        $("#contenidoEditarContrato")
+            .html(
+                "<div class='text-center'>" +
+                "Cargando..." +
+                "</div>"
+            );
+
+
+        $("#modalEditarContrato")
+            .modal("show");
+
+
+        $("#contenidoEditarContrato")
+            .load(
+                "/RecursosHumanos/" +
+                "EditarContratoAdministracion" +
+                "?idTipoContrato=" +
+                idTipoContrato,
+
+                function (
+                    response,
+                    status,
+                    xhr
+                ) {
+
+                    if (status === "error") {
+
+                        $("#contenidoEditarContrato")
+                            .html(
+                                "<div " +
+                                "class='alert alert-danger'>" +
+                                "No se pudo cargar " +
+                                "el contrato." +
+                                "</div>"
+                            );
+
+                    }
+
+                }
+            );
+    }
+
+
+    // =========================================================
+    // GUARDAR CLAUSULAS
+    // =========================================================
+
+    $("#modalEditarContrato")
+        .off(
+            "click",
+            ".btn-guardar-clausulas"
+        )
+        .on(
+            "click",
+            ".btn-guardar-clausulas",
+            function () {
+
+                var boton =
+                    $(this);
+
+
+                var idPlantilla =
+                    parseInt(
+                        boton.attr(
+                            "data-id-plantilla"
+                        )
+                    );
+
+
+                var contenedor =
+                    boton.closest(
+                        ".contenedor-clausulas"
+                    );
+
+
+                var clausulas = [];
+
+
+                contenedor
+                    .find(".texto-clausula")
+                    .each(function () {
+
+                        var textarea =
+                            $(this);
+
+
+                        clausulas.push({
+
+                            IdClausula:
+                                parseInt(
+                                    textarea.attr(
+                                        "data-id-clausula"
+                                    )
+                                ),
+
+                            Texto:
+                                textarea.val()
+
+                        });
+
+                    });
+
+
+                if (clausulas.length === 0) {
+
+                    return;
+
+                }
+
+
+                var datos = {
+
+                    IdPlantilla:
+                        idPlantilla,
+
+                    Clausulas:
+                        clausulas
+
+                };
+
+
+                boton.prop(
+                    "disabled",
+                    true
+                );
+
+                boton.text(
+                    "GUARDANDO..."
+                );
+
+
+                $.ajax({
+
+                    url:
+                        '@Url.Action(
+                            "GuardarClausulasContrato",
+                            "RecursosHumanos"
+                        )',
+
+                    type:
+                        "POST",
+
+                    contentType:
+                        "application/json; charset=utf-8",
+
+                    dataType:
+                        "json",
+
+                    data:
+                        JSON.stringify(datos)
+
+                })
+                .done(function (respuesta) {
+
+                    contenedor
+                        .find(
+                            ".mensaje-guardado-clausulas"
+                        )
+                        .remove();
+
+
+                    if (respuesta.Success) {
+
+                        contenedor.prepend(
+
+                            "<div " +
+                            "class='" +
+                            "alert alert-success " +
+                            "mensaje-guardado-clausulas" +
+                            "'>" +
+
+                            respuesta.Mensaje +
+
+                            "</div>"
+
+                        );
+
+                    }
+                    else {
+
+                        contenedor.prepend(
+
+                            "<div " +
+                            "class='" +
+                            "alert alert-danger " +
+                            "mensaje-guardado-clausulas" +
+                            "'>" +
+
+                            respuesta.Mensaje +
+
+                            "</div>"
+
+                        );
+
+                    }
+
+                })
+                .fail(function () {
+
+                    contenedor
+                        .find(
+                            ".mensaje-guardado-clausulas"
+                        )
+                        .remove();
+
+
+                    contenedor.prepend(
+
+                        "<div " +
+                        "class='" +
+                        "alert alert-danger " +
+                        "mensaje-guardado-clausulas" +
+                        "'>" +
+
+                        "No se pudo establecer " +
+                        "comunicación con el servidor." +
+
+                        "</div>"
+
+                    );
+
+                })
+                .always(function () {
+
+                    boton.prop(
+                        "disabled",
+                        false
+                    );
+
+                    boton.text(
+                        "GUARDAR CAMBIOS"
+                    );
+
+                });
+
+            }
+        );
+
+
+            // =========================================================
+        // RESTABLECER CLAUSULAS
+        // =========================================================
+    $("#modalEditarContrato")
+        .off(
+            "click",
+            ".btn-restablecer-clausulas"
+        )
+        .on(
+            "click",
+            ".btn-restablecer-clausulas",
+            function () {
+
+                var boton =
+                    $(this);
+
+
+                var idPlantilla =
+                    parseInt(
+                        boton.attr(
+                            "data-id-plantilla"
+                        )
+                    );
+
+
+                var contenedor =
+                    boton.closest(
+                        ".contenedor-clausulas"
+                    );
+
+
+                boton.prop(
+                    "disabled",
+                    true
+                );
+
+                boton.text(
+                    "RESTABLECIENDO..."
+                );
+
+
+                $.ajax({
+
+                    url:
+                        '@Url.Action(
+                            "ObtenerClausulasPlantilla",
+                            "RecursosHumanos"
+                        )',
+
+                    type:
+                        "GET",
+
+                    dataType:
+                        "json",
+
+                    data: {
+
+                        idPlantilla:
+                            idPlantilla
+
+                    }
+
+                })
+                .done(function (respuesta) {
+
+                    // =========================================
+                    // 1. COMPROBAR QUÉ REGRESÓ EL SERVIDOR
+                    // =========================================
+
+                    console.log(
+                        "RESPUESTA RESTABLECER:"
+                    );
+
+                    console.log(
+                        respuesta
+                    );
+
+
+                    // =========================================
+                    // 2. SI EL HELPER REGRESA JSON COMO TEXTO,
+                    //    CONVERTIRLO A OBJETO JAVASCRIPT
+                    // =========================================
+
+                    if (
+                        typeof respuesta === "string"
+                    )
+                    {
+                        try {
+
+                            respuesta =
+                                JSON.parse(
+                                    respuesta
+                                );
+
+                        }
+                        catch (error) {
+
+                            console.log(
+                                "No se pudo convertir " +
+                                "la respuesta JSON."
+                            );
+
+                            return;
+
+                        }
+                    }
+
+
+                    // =========================================
+                    // 3. OBTENER LA LISTA DE CLAUSULAS
+                    // =========================================
+
+                    var clausulas =
+                        respuesta.data;
+
+
+                    // Algunos helpers podrían regresar
+                    // también "data" como texto JSON.
+
+                    if (
+                        typeof clausulas === "string"
+                    )
+                    {
+                        try {
+
+                            clausulas =
+                                JSON.parse(
+                                    clausulas
+                                );
+
+                        }
+                        catch (error) {
+
+                            console.log(
+                                "No se pudo convertir " +
+                                "la lista de cláusulas."
+                            );
+
+                            return;
+
+                        }
+                    }
+
+
+                    console.log(
+                        "CLAUSULAS RECUPERADAS:"
+                    );
+
+                    console.log(
+                        clausulas
+                    );
+
+
+                    // =========================================
+                    // 4. COMPROBAR QUE EXISTAN DATOS
+                    // =========================================
+
+                    if (
+                        clausulas == null ||
+                        clausulas.length === 0
+                    )
+                    {
+                        contenedor
+                            .find(
+                                ".mensaje-restablecido-clausulas"
+                            )
+                            .remove();
+
+
+                        contenedor.prepend(
+
+                            "<div " +
+                            "class='" +
+                            "alert alert-warning " +
+                            "mensaje-restablecido-clausulas" +
+                            "'>" +
+
+                            "No se encontraron cláusulas " +
+                            "para restablecer." +
+
+                            "</div>"
+
+                        );
+
+
+                        return;
+                    }
+
+
+                    // =========================================
+                    // 5. RECORRER CLAUSULAS DE SQL SERVER
+                    // =========================================
+
+                    var cantidadActualizada =
+                        0;
+
+
+                    $.each(
+                        clausulas,
+                        function (
+                            indice,
+                            clausula
+                        ) {
+
+                            var idClausula =
+                                clausula.id_clausula;
+
+
+                            console.log(
+                                "Buscando cláusula:",
+                                idClausula
+                            );
+
+
+                            // =================================
+                            // Buscar textarea por su
+                            // data-id-clausula
+                            // =================================
+
+                            var textarea =
+                                contenedor
+                                    .find(
+                                        ".texto-clausula"
+                                    )
+                                    .filter(
+                                        function () {
+
+                                            var idTextarea =
+                                                parseInt(
+                                                    $(this)
+                                                        .attr(
+                                                            "data-id-clausula"
+                                                        )
+                                                );
+
+
+                                            return (
+                                                idTextarea ===
+                                                parseInt(
+                                                    idClausula
+                                                )
+                                            );
+
+                                        }
+                                    );
+
+
+                            console.log(
+                                "Textarea encontrados:",
+                                textarea.length
+                            );
+
+
+                            // =================================
+                            // RESTABLECER TEXTO
+                            // =================================
+
+                            if (
+                                textarea.length > 0
+                            )
+                            {
+                                textarea.val(
+                                    clausula.texto
+                                );
+
+
+                                cantidadActualizada++;
+                            }
+
+                        }
+                    );
+
+
+                    // =========================================
+                    // 6. MOSTRAR RESULTADO
+                    // =========================================
+
+                    contenedor
+                        .find(
+                            ".mensaje-restablecido-clausulas"
+                        )
+                        .remove();
+
+
+                    if (
+                        cantidadActualizada > 0
+                    )
+                    {
+                        contenedor.prepend(
+
+                            "<div " +
+                            "class='" +
+                            "alert alert-info " +
+                            "mensaje-restablecido-clausulas" +
+                            "'>" +
+
+                            "Se recuperaron los últimos " +
+                            "valores guardados." +
+
+                            "</div>"
+
+                        );
+                    }
+                    else
+                    {
+                        contenedor.prepend(
+
+                            "<div " +
+                            "class='" +
+                            "alert alert-warning " +
+                            "mensaje-restablecido-clausulas" +
+                            "'>" +
+
+                            "Se recuperaron las cláusulas, " +
+                            "pero no se encontraron los " +
+                            "campos correspondientes." +
+
+                            "</div>"
+
+                        );
+                    }
+
+                })
+                .fail(function (
+                    xhr,
+                    status,
+                    error
+                ) {
+
+                    console.log(
+                        "ERROR RESTABLECER:"
+                    );
+
+                    console.log(
+                        "Status:",
+                        xhr.status
+                    );
+
+                    console.log(
+                        "Respuesta:",
+                        xhr.responseText
+                    );
+
+
+                    contenedor
+                        .find(
+                            ".mensaje-restablecido-clausulas"
+                        )
+                        .remove();
+
+
+                    contenedor.prepend(
+
+                        "<div " +
+                        "class='" +
+                        "alert alert-danger " +
+                        "mensaje-restablecido-clausulas" +
+                        "'>" +
+
+                        "No se pudieron recuperar " +
+                        "las cláusulas." +
+
+                        "</div>"
+
+                    );
+
+                })
+                .always(function () {
+
+                    boton.prop(
+                        "disabled",
+                        false
+                    );
+
+                    boton.text(
+                        "RESTABLECER"
+                    );
+
+                });
+
+            }
+        );
+
+</script>

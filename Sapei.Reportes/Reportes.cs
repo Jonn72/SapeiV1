@@ -298,30 +298,86 @@ namespace Sapei.Reportes
                }
           }
 
-          /// <summary>
-          /// FUncion que añade todos los parametros al reporte
-          /// </summary>
-          private void AgregaParametroAlReporte()
-          {
-               //Se pone de esta manera ya que reportviewer no valida que los parametros existan antes de crear el reporte.
-               //Este paso previo asegura que el reporte se pueda generar sin mandar un error por que falte algun parametro.
-               //La unica condicion es que los parametros se configuren como String en el reporte rdlc
-               //Validar la informacion de los parametros, para que se agregen todos los parametros necesarios para el reporte                              
-               foreach (ReportParameterInfo loParametro in _oReporte.LocalReport.GetParameters())
-               {
-                    //Recuperar toda los parametros del reporte
-                    if (loParametro.Values.GetType() == Type.GetType("System.DateTime"))
-                         AgregaParametro(loParametro.Name, DateTime.Now.ToShortDateString());
-                    else
-                         AgregaParametro(loParametro.Name, "Sin Valor");
-               }
-               _oReporte.LocalReport.SetParameters(_oaListaParametros);
-          }
+        /*
+       /// <summary>
+       /// FUncion que añade todos los parametros al reporte
+       /// </summary>
+       private void AgregaParametroAlReporte()
+       {
+            //Se pone de esta manera ya que reportviewer no valida que los parametros existan antes de crear el reporte.
+            //Este paso previo asegura que el reporte se pueda generar sin mandar un error por que falte algun parametro.
+            //La unica condicion es que los parametros se configuren como String en el reporte rdlc
+            //Validar la informacion de los parametros, para que se agregen todos los parametros necesarios para el reporte                              
+            foreach (ReportParameterInfo loParametro in _oReporte.LocalReport.GetParameters())
+            {
+                 //Recuperar toda los parametros del reporte
+                 if (loParametro.Values.GetType() == Type.GetType("System.DateTime"))
+                      AgregaParametro(loParametro.Name, DateTime.Now.ToShortDateString());
+                 else
+                      AgregaParametro(loParametro.Name, "Sin Valor");
+            }
+            _oReporte.LocalReport.SetParameters(_oaListaParametros);
+       }
+        */
 
-          /// <summary>
-          /// Configura el reporte
-          /// </summary>
-          private void ConfiguraReporte()
+        //agregaremos el nuevo metodo para recibir los parametros del RDLC 
+        private void AgregaParametroAlReporte()
+        {
+            foreach (
+                ReportParameterInfo loParametro
+                in _oReporte.LocalReport.GetParameters()
+            )
+            {
+                string lsNombreParametro =
+                    loParametro.Name;
+
+                string lsClaveParametro =
+                    lsNombreParametro.ToLower();
+
+                string lsValorParametro =
+                    "Sin Valor";
+
+
+                if (
+                    _oListaParametros.ContainsKey(
+                        lsClaveParametro
+                    )
+                )
+                {
+                    lsValorParametro =
+                        _oListaParametros[
+                            lsClaveParametro
+                        ];
+                }
+
+
+                ReportParameter loParametroReporte =
+                    new ReportParameter(
+                        lsNombreParametro,
+                        lsValorParametro
+                    );
+
+
+                _oaListaParametros.Add(
+                    loParametroReporte
+                );
+            }
+
+
+            if (
+                _oaListaParametros.Count > 0
+            )
+            {
+                _oReporte.LocalReport.SetParameters(
+                    _oaListaParametros
+                );
+            }
+        }
+
+        /// <summary>
+        /// Configura el reporte
+        /// </summary>
+        private void ConfiguraReporte()
           {
                //Aqui se agregan datos extra que se queiran configurar al reporte
                _oReporte.LocalReport.EnableExternalImages = true;

@@ -1,0 +1,221 @@
+﻿@using System.Data
+@using System.Collections.Generic
+
+@{
+    ViewBag.Title = "EditarContratoAdministracion";
+
+
+    DataTable tabla =
+        ViewData["PlantillasContrato"]
+        as DataTable;
+
+
+    Dictionary<int, DataTable>
+        clausulasPorPlantilla =
+        ViewData["ClausulasPorPlantilla"]
+        as Dictionary<int, DataTable>;
+}
+
+
+@if (tabla == null ||
+     tabla.Rows.Count == 0)
+{
+    <div class="alert alert-warning">
+
+        No se encontró información
+        para este tipo de contrato.
+
+    </div>
+}
+else
+{
+    <h4>
+
+        @tabla.Rows[0]["tipo_contrato"]
+
+    </h4>
+
+    <hr />
+
+
+    bool tienePlantillas = false;
+
+
+    foreach (DataRow fila in tabla.Rows)
+    {
+        if (fila["id_plantilla"] != DBNull.Value)
+        {
+            tienePlantillas = true;
+
+
+            // =========================================
+            // 1. OBTENER EL ID DE LA PLANTILLA
+            // =========================================
+
+            int idPlantilla =
+                Convert.ToInt32(
+                    fila["id_plantilla"]
+                );
+
+
+            // =========================================
+            // 2. PREPARAR VARIABLE PARA SUS CLAUSULAS
+            // =========================================
+
+            DataTable clausulas = null;
+
+
+            // =========================================
+            // 3. BUSCAR LAS CLAUSULAS EN EL DICCIONARIO
+            // =========================================
+
+            if (
+                clausulasPorPlantilla != null &&
+                clausulasPorPlantilla.ContainsKey(
+                    idPlantilla
+                )
+            )
+            {
+                clausulas =
+                    clausulasPorPlantilla[
+                        idPlantilla
+                    ];
+            }
+
+
+            // =========================================
+            // 4. MOSTRAR LA PLANTILLA
+            // =========================================
+
+            <div class="panel panel-default">
+
+                <div class="panel-heading">
+
+                    <strong>
+
+                        @fila["nombre_modalidad"]
+
+                    </strong>
+
+                </div>
+
+
+                <div class="panel-body">
+
+                    <p>
+
+                        <strong>
+                            Plantilla:
+                        </strong>
+
+                        @fila["plantilla"]
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Archivo:
+                        </strong>
+
+                        @fila["archivo_rdlc"]
+
+                    </p>
+
+
+                    @* 5. SI NO HAY CLAUSULAS *@
+                    
+
+                    @if (
+                        clausulas == null ||
+                        clausulas.Rows.Count == 0
+                    )
+                    {
+                            <div class="alert alert-info">
+
+                                No existen cláusulas
+                                configuradas para esta plantilla.
+
+                            </div>
+                    }
+                    else
+                    {
+                    // =================================
+                    // 6. SI EXISTEN CLAUSULAS, CREARA LOS TEXTAREA QUE MOSTRARA LAS CLAUSULAS EDITABLES
+                    // =================================
+
+                    <div class="contenedor-clausulas"
+                         data-id-plantilla="@idPlantilla">
+
+
+                        @foreach (
+                            DataRow clausula
+                            in clausulas.Rows
+                        )
+                        {
+                            int idClausula =
+                                Convert.ToInt32(
+                                    clausula["id_clausula"]
+                                );
+
+
+                            <div class="form-group">
+
+                                <label>
+
+                                    @clausula["nombre"]
+
+                                </label>
+
+
+                                <textarea class="form-control texto-clausula"
+                                          rows="5"
+                                          data-id-clausula="@idClausula">@clausula["texto"]</textarea>
+
+                            </div>
+                        }
+
+
+                            <div class="text-right">
+
+                                <button type="button"
+                                        class="btn btn-default btn-restablecer-clausulas"
+                                        data-id-plantilla="@idPlantilla">
+
+                                    RESTABLECER
+
+                                </button>
+
+
+                                <button type="button"
+                                        class="btn btn-success btn-guardar-clausulas"
+                                        data-id-plantilla="@idPlantilla">
+
+                                    GUARDAR CAMBIOS
+
+                                </button>
+
+                            </div>
+
+                    </div>
+                    }
+
+                </div>
+
+            </div>
+        }
+    }
+
+
+    if (!tienePlantillas)
+    {
+        <div class="alert alert-warning">
+
+            Este tipo de contrato todavía
+            no tiene una plantilla RDLC
+            configurada.
+
+        </div>
+    }
+}

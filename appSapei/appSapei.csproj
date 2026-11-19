@@ -168,6 +168,7 @@
     <Compile Include="App_Start\SessionExpire.cs" />
     <Compile Include="Clases\AppointmentData.cs" />
     <Compile Include="Clases\EvoBanamex.cs" />
+    <Compile Include="Clases\GuardarClausulasContratoRequest.cs" />
     <Compile Include="Clases\InicioSesion.cs" />
     <Compile Include="Clases\ManejoMensajesJson.cs" />
     <Compile Include="Clases\ProcesosMQ.cs" />
@@ -1230,6 +1231,8 @@
     <Content Include="Views\DEP\ListaGruposCarrera.cshtml" />
     <Content Include="Views\Estudiante\BoletaCalificaciones.cshtml" />
     <Content Include="Views\Academicos\PrestamoDocentes.cshtml" />
+    <Content Include="Views\RecursosHumanos\AdministracionContratos.cshtml" />
+    <Content Include="Views\RecursosHumanos\EditarContratoAdministracion.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
