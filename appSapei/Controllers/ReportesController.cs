@@ -481,8 +481,6 @@ namespace appSapei.Controllers
                                     psID
                                 );
                         break;
-
-                    /*
                    
                     //agregamos el case de contrato de propedeutico
                     case "CPR":
@@ -492,7 +490,7 @@ namespace appSapei.Controllers
                                     psID
                                 );
                         break;
-					*/
+					
 
                     default:
 

@@ -2089,6 +2089,102 @@ namespace Sapei
             return loReporte.ExportaReporte();
         }
 
+        //creamos el metodo para regresar los datos del contrato de propedeutico 
+        public byte[] RegresaDatosContratoPropedeutico(int psID)
+        {
+            Sapei.Reportes.Reporte loReporte;
+
+            loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+            Personal loDatos =
+                new Personal(_oSistema);
+
+
+            DataTable ldtDatos =
+                loDatos
+                    .RegresaDatosPersonalContratoPropedeutico(
+                        psID
+                    );
+
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+            //agregamos los parametros al PDF 
+            // =========================================
+            // IDENTIFICAR PLANTILLA
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"]
+                    != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0][
+                            "id_plantilla"
+                        ]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR PARAMETROS AL RDLC
+                // =====================================
+
+                foreach (
+                    DataRow loClausula
+                    in loClausulas.Rows
+                )
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula[
+                                "parametro_rdlc"
+                            ]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula[
+                                "texto"
+                            ]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+
+            return loReporte.ExportaReporte();
+        }
+
 
         public byte[] RegresaDatosContratoGeneralFE(int psID)
         {
