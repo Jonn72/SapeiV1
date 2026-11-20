@@ -2024,6 +2024,71 @@ namespace Sapei
             return loReporte.ExportaReporte();
         }
 
+        //creamos el metodo de RegresaDAatosContratoMaestria
+        public byte[] RegresaDatosContratoMaestria(int psID)
+        {
+            Sapei.Reportes.Reporte loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+            Personal loDatos =
+                new Personal(_oSistema);
+
+            DataTable ldtDatos =
+                loDatos.RegresaDatosPersonalContratoMaestria(
+                    psID
+                );
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"] != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0]["id_plantilla"]
+                    );
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+                foreach (DataRow loClausula in loClausulas.Rows)
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula["parametro_rdlc"]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula["texto"]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+            return loReporte.ExportaReporte();
+        }
+
 
         public byte[] RegresaDatosContratoGeneralFE(int psID)
         {

@@ -473,7 +473,6 @@ namespace appSapei.Controllers
                                 );
                         break;
 
-                    /*
                     //agregamos el case de contrato de maestria
                     case "MAE":
                         laReporte =
@@ -483,6 +482,8 @@ namespace appSapei.Controllers
                                 );
                         break;
 
+                    /*
+                   
                     //agregamos el case de contrato de propedeutico
                     case "CPR":
                         laReporte =
