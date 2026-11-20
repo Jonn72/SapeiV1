@@ -451,7 +451,7 @@ namespace appSapei.Controllers
 
                         break;
 
-						/*
+						
 
                     //agregamos el case del contrato de globales ingles
                     case "GSL":
@@ -464,6 +464,7 @@ namespace appSapei.Controllers
 
                         break;
 
+					/*
                     //agregamos el case de contrato de maestria
                     case "MAE":
                         laReporte =
