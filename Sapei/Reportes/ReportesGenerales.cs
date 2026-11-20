@@ -1740,6 +1740,82 @@ namespace Sapei
             loReporte = new Sapei.Reportes.Reporte(this.RutaReportes);
             Personal loDatos = new Personal(_oSistema);
             loReporte.AgregaOrigenMapeo("DataSet1", loDatos.RegresaDatosPersonalContratoHonorarios(psID));
+
+
+            // =========================================
+            // IDENTIFICAR LA PLANTILLA
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"]
+                    != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0][
+                            "id_plantilla"
+                        ]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR PARAMETROS AL RDLC
+                // =====================================
+
+                foreach (
+                    DataRow loClausula
+                    in loClausulas.Rows
+                )
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula[
+                                "parametro_rdlc"
+                            ]
+                        ).Trim();
+
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula[
+                                "texto"
+                            ]
+                        );
+
+
+                    if (
+                        !string.IsNullOrWhiteSpace(
+                            lsParametro
+                        )
+                    )
+                    {
+                        loReporte.AgregaParametro(
+                            lsParametro,
+                            lsTexto
+                        );
+                    }
+                }
+            }
+
             return loReporte.ExportaReporte();
         }
 
@@ -1794,6 +1870,81 @@ namespace Sapei
             }
 
             loReporte.AgregaOrigenMapeo("DataSet1", ldtDatos);
+
+            // =========================================
+            // IDENTIFICAR PLANTILLA DEL CONTRATO
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"]
+                    != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0][
+                            "id_plantilla"
+                        ]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR CLAUSULAS AL RDLC
+                // =====================================
+
+                foreach (
+                    DataRow loClausula
+                    in loClausulas.Rows
+                )
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula[
+                                "parametro_rdlc"
+                            ]
+                        ).Trim();
+
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula[
+                                "texto"
+                            ]
+                        );
+
+
+                    if (
+                        !string.IsNullOrWhiteSpace(
+                            lsParametro
+                        )
+                    )
+                    {
+                        loReporte.AgregaParametro(
+                            lsParametro,
+                            lsTexto
+                        );
+                    }
+                }
+            }
+
             return loReporte.ExportaReporte();
 
         }
