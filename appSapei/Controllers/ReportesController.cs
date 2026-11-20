@@ -464,21 +464,21 @@ namespace appSapei.Controllers
 
                         break;
 
-					/*
-                    //agregamos el case de contrato de maestria
-                    case "MAE":
-                        laReporte =
-                            loReporte
-                                .RegresaDatosContratoMaestria(
-                                    psID
-                                );
-                        break;
-
                     //agregamos el case de contrato de segunda lengua
                     case "SLE":
                         laReporte =
                             loReporte
                                 .RegresaDatosContratoSegundaLengua(
+                                    psID
+                                );
+                        break;
+
+                    /*
+                    //agregamos el case de contrato de maestria
+                    case "MAE":
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoMaestria(
                                     psID
                                 );
                         break;
