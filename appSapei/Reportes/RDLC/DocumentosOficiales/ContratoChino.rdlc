@@ -2750,17 +2750,7 @@
                     </Style>
                   </TextRun>
                   <TextRun>
-                    <Value>Planeación </Value>
-                    <Style>
-                      <FontStyle>Normal</FontStyle>
-                      <FontSize>9pt</FontSize>
-                      <FontWeight>Normal</FontWeight>
-                      <TextDecoration>None</TextDecoration>
-                      <Color>#000000</Color>
-                    </Style>
-                  </TextRun>
-                  <TextRun>
-                    <Value>de curso</Value>
+                    <Value>Planeación de curso</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontSize>9pt</FontSize>

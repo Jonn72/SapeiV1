@@ -2900,27 +2900,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>cumplir con lo estipulado en la cláusula tercera de este acuerdo y presentar la siguiente documentación en un plazo no mayor a 5 días naturales al término de la vigencia de cada periodo del presente acuerdo establecido en el oficio </Value>
-                    <Style>
-                      <FontStyle>Normal</FontStyle>
-                      <FontSize>9pt</FontSize>
-                      <FontWeight>Normal</FontWeight>
-                      <TextDecoration>None</TextDecoration>
-                      <Color>#000000</Color>
-                    </Style>
-                  </TextRun>
-                  <TextRun>
-                    <Value>=Parameters!Clausula4Oficio.Value</Value>
-                    <Style>
-                      <FontStyle>Normal</FontStyle>
-                      <FontSize>9pt</FontSize>
-                      <FontWeight>Normal</FontWeight>
-                      <TextDecoration>None</TextDecoration>
-                      <Color>#000000</Color>
-                    </Style>
-                  </TextRun>
-                  <TextRun>
-                    <Value>;</Value>
+                    <Value>cumplir con lo estipulado en la cláusula tercera de este acuerdo y presentar la siguiente documentación en un plazo no mayor a 5 días naturales al término de la vigencia de cada periodo del presente acuerdo;</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontSize>9pt</FontSize>

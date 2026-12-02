@@ -2948,7 +2948,27 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Sin derecho a prorrogarse o/a extenderse, en virtud de que "EL INSTITUTO" al estar adscrito al Tecnológico Nacional de México, Órgano Administrativo Desconcentrado de la Secretaría de Educación Pública cuya operación y funcionamiento es financiada con dinero público, de conformidad con el Presupuesto de Egresos para el ejercicio fiscal 2022 por lo que, de prorrogarse, se causaría una afectación el presupuesto en que se le asignan los fondos para su funcionamiento y operación de éstos.</Value>
+                    <Value>Sin derecho a prorrogarse o/a extenderse, en virtud de que "EL INSTITUTO" al estar adscrito al Tecnológico Nacional de México, Órgano Administrativo Desconcentrado de la Secretaría de Educación Pública cuya operación y funcionamiento es financiada con dinero público, de conformidad con el Presupuesto de Egresos para el ejercicio fiscal </Value>
+                    <Style>
+                      <FontStyle>Normal</FontStyle>
+                      <FontSize>9pt</FontSize>
+                      <FontWeight>Normal</FontWeight>
+                      <TextDecoration>None</TextDecoration>
+                      <Color>#000000</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>=First(Fields!año.Value, "DataSet1")</Value>
+                    <Style>
+                      <FontStyle>Normal</FontStyle>
+                      <FontSize>9pt</FontSize>
+                      <FontWeight>Normal</FontWeight>
+                      <TextDecoration>None</TextDecoration>
+                      <Color>#000000</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value> por lo que, de prorrogarse, se causaría una afectación el presupuesto en que se le asignan los fondos para su funcionamiento y operación de éstos.</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontSize>9pt</FontSize>
@@ -3106,7 +3126,27 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>Asimismo "EL INSTITUTO" se compromete que, para cubrir el pago convenido, "EL PRESTADOR DE SERVICIOS" deberá cumplir con lo estipulado en la cláusula tercera de este acuerdo y presentar la siguiente documentación en un plazo no mayor a 5 días naturales al término de la vigencia de cada periodo establecido en el oficio ITT/SSA/004;</Value>
+                    <Value>Asimismo "EL INSTITUTO" se compromete que, para cubrir el pago convenido, "EL PRESTADOR DE SERVICIOS" deberá cumplir con lo estipulado en la cláusula tercera de este acuerdo y presentar la siguiente documentación en un plazo no mayor a 5 días naturales al término de la vigencia de cada periodo establecido en el oficio ITT/SSA/004 </Value>
+                    <Style>
+                      <FontStyle>Normal</FontStyle>
+                      <FontSize>9pt</FontSize>
+                      <FontWeight>Normal</FontWeight>
+                      <TextDecoration>None</TextDecoration>
+                      <Color>#000000</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>=Parameters!Clausula4Oficio.Value</Value>
+                    <Style>
+                      <FontStyle>Normal</FontStyle>
+                      <FontSize>9pt</FontSize>
+                      <FontWeight>Normal</FontWeight>
+                      <TextDecoration>None</TextDecoration>
+                      <Color>#000000</Color>
+                    </Style>
+                  </TextRun>
+                  <TextRun>
+                    <Value>;</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontSize>9pt</FontSize>
@@ -5980,6 +6020,10 @@
       <AllowBlank>true</AllowBlank>
       <Prompt>ReportParameter1</Prompt>
     </ReportParameter>
+    <ReportParameter Name="Clausula4Oficio">
+      <DataType>String</DataType>
+      <Prompt>ReportParameter1</Prompt>
+    </ReportParameter>
   </ReportParameters>
   <ReportParametersLayout>
     <GridLayoutDefinition>
@@ -5990,6 +6034,11 @@
           <ColumnIndex>0</ColumnIndex>
           <RowIndex>0</RowIndex>
           <ParameterName>Clausula6FormaPago</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>1</ColumnIndex>
+          <RowIndex>0</RowIndex>
+          <ParameterName>Clausula4Oficio</ParameterName>
         </CellDefinition>
       </CellDefinitions>
     </GridLayoutDefinition>
