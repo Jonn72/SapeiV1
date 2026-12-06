@@ -65,7 +65,7 @@
                             Tipo de contrato
                         </th>
 
-                        <th style="width: 330px;">
+                        <th style="width: 250px;">
                             Acciones
                         </th>
 
@@ -114,14 +114,17 @@
 
 
                                     <button type="button"
-                                            class="btn btn-info btn-xs"
-                                            disabled="disabled">
+                                            class="btn btn-info btn-xs btn-vista-previa-contrato"
+                                            data-id-tipo-contrato="@idTipoContrato"
+                                            data-cantidad-plantillas="@cantidadPlantillas"
+                                            disabled="disabled"
+                                            title="Comprobando disponibilidad de plantillas">
 
                                         VISTA PREVIA
 
                                     </button>
 
-
+                                    @*    
                                     <button type="button"
                                             class="btn btn-danger btn-xs"
                                             disabled="disabled">
@@ -129,6 +132,7 @@
                                         ELIMINAR
 
                                     </button>
+                                     *@
 
                                 </td>
 
@@ -199,6 +203,152 @@
             </div>
 
         </div>
+
+         <!-- ===================================================== -->
+        <!-- MODAL DE VISTA PREVIA DE CONTRATOS -->
+        <!-- ===================================================== -->
+
+        <div class="modal fade"
+             id="modalVistaPreviaContrato"
+             tabindex="-1"
+             role="dialog"
+             aria-labelledby="tituloVistaPreviaContrato">
+
+            <div class="modal-dialog modal-lg"
+                 role="document"
+                 style="width: 90%; max-width: 1400px;">
+
+                <div class="modal-content">
+
+                    <!-- ENCABEZADO DEL MODAL -->
+
+                    <div class="modal-header">
+
+                        <button type="button"
+                                class="close"
+                                data-dismiss="modal"
+                                aria-label="Cerrar">
+
+                            <span aria-hidden="true">
+                                &times;
+                            </span>
+
+                        </button>
+
+                        <h4 class="modal-title"
+                            id="tituloVistaPreviaContrato">
+
+                            Vista previa del contrato
+
+                        </h4>
+
+                    </div>
+
+
+                    <!-- CONTENIDO DEL MODAL -->
+
+                    <div class="modal-body">
+
+                        <div class="alert alert-warning">
+
+                            <strong>
+                                VISTA PREVIA - DOCUMENTO SIN VALIDEZ CONTRACTUAL
+                            </strong>
+
+                            <p>
+                                El documento contiene datos genéricos
+                                y las cláusulas actualmente guardadas.
+                            </p>
+
+                        </div>
+
+
+                        <!-- MENSAJES DE CARGA Y ERRORES -->
+
+                        <div id="mensajeVistaPreviaContrato"
+                             class="alert alert-info"
+                             role="status"
+                             style="display: none;">
+                        </div>
+
+
+                        <!-- SELECTOR DE PLANTILLAS -->
+
+                        <div id="contenedorSelectorPlantillas"
+                             style="display: none;">
+
+                            <div class="form-group">
+
+                                <label for="selectorPlantillaVistaPrevia">
+
+                                    Selecciona la plantilla del contrato:
+
+                                </label>
+
+                                <select id="selectorPlantillaVistaPrevia"
+                                        class="form-control">
+                                </select>
+
+                            </div>
+
+                            <div class="text-right">
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        id="btnGenerarVistaPrevia">
+
+                                    VISUALIZAR CONTRATO
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- VISOR DEL DOCUMENTO PDF -->
+
+                        <div id="contenedorPDFVistaPrevia"
+                             style="display: none; margin-top: 15px;">
+
+                            <iframe id="iframeVistaPreviaContrato"
+                                    title="Vista previa del contrato"
+                                    src="about:blank"
+                                    style="width: 100%;
+                                           height: 68vh;
+                                           min-height: 400px;
+                                           border: 1px solid #dddddd;">
+
+                            </iframe>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PIE DEL MODAL -->
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-default"
+                                data-dismiss="modal">
+
+                            CERRAR
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+
 
     </div>
 
@@ -463,6 +613,20 @@
             "click",
             ".btn-restablecer-clausulas",
             function () {
+
+                // =========================================================
+                // CONFIRMAR RESTABLECIMIENTO DE CLAUSULAS
+                // =========================================================
+
+                var confirmarRestablecimiento = window.confirm(
+                    "¿Está seguro de que desea restablecer las cláusulas " +
+                    "a sus últimos valores guardados?\n\n" +
+                    "Los cambios que no haya guardado se perderán."
+                );
+
+                if (!confirmarRestablecimiento) {
+                    return;
+                }
 
                 var boton =
                     $(this);
@@ -833,5 +997,637 @@
 
             }
         );
+
+    // =========================================================
+// VISTA PREVIA DE CONTRATOS
+// =========================================================
+
+(function () {
+
+    var modal = $("#modalVistaPreviaContrato");
+
+    var selector = $("#selectorPlantillaVistaPrevia");
+
+    var contenedorSelector =
+        $("#contenedorSelectorPlantillas");
+
+    var contenedorPDF =
+        $("#contenedorPDFVistaPrevia");
+
+    var iframe =
+        $("#iframeVistaPreviaContrato");
+
+    var mensaje =
+        $("#mensajeVistaPreviaContrato");
+
+    var botonGenerar =
+        $("#btnGenerarVistaPrevia");
+
+
+    var tipoContratoActual = 0;
+
+    var urlPDFActual = null;
+
+    var versionSolicitud = 0;
+
+
+    var urlObtenerPlantillas =
+        '@Url.Action("ObtenerPlantillasVistaPrevia", "Reportes")';
+
+    var urlGenerarPDF =
+        '@Url.Action("VistaPreviaContrato", "Reportes")';
+
+
+    // =====================================================
+    // MOSTRAR MENSAJES DENTRO DEL MODAL
+    // =====================================================
+
+    function mostrarMensaje(texto, tipo) {
+
+        mensaje
+            .removeClass(
+                "alert-info alert-danger alert-warning"
+            )
+            .addClass("alert-" + tipo)
+            .text(texto)
+            .show();
+
+    }
+
+
+    // =====================================================
+    // LIBERAR EL PDF ANTERIOR
+    // =====================================================
+
+    function limpiarPDF() {
+
+        iframe.attr("src", "about:blank");
+
+        contenedorPDF.hide();
+
+        if (urlPDFActual !== null) {
+
+            URL.revokeObjectURL(urlPDFActual);
+
+            urlPDFActual = null;
+
+        }
+
+    }
+
+
+    // =====================================================
+    // CONSULTAR PLANTILLAS DISPONIBLES
+    // =====================================================
+
+    function obtenerPlantillas(idTipoContrato) {
+
+        return $.ajax({
+
+            url: urlObtenerPlantillas,
+
+            type: "GET",
+
+            dataType: "json",
+
+            cache: false,
+
+            data: {
+
+                idTipoContrato: idTipoContrato
+
+            }
+
+        });
+
+    }
+        // =====================================================
+    // HABILITAR BOTONES CON PLANTILLAS DISPONIBLES
+    // =====================================================
+
+    $(".btn-vista-previa-contrato").each(function () {
+
+        var boton = $(this);
+
+        var idTipoContrato = parseInt(
+            boton.attr("data-id-tipo-contrato"),
+            10
+        );
+
+        var cantidadPlantillas = parseInt(
+            boton.attr("data-cantidad-plantillas"),
+            10
+        );
+
+
+        boton.prop("disabled", true);
+
+
+        // Si no existen plantillas registradas,
+        // no es necesario consultar al controlador.
+
+        if (
+            !idTipoContrato ||
+            cantidadPlantillas === 0
+        ) {
+
+            boton.attr(
+                "title",
+                "No hay plantillas disponibles"
+            );
+
+            return;
+
+        }
+
+
+        obtenerPlantillas(idTipoContrato)
+
+            .done(function (respuesta) {
+
+                if (
+                    respuesta.Success &&
+                    Array.isArray(respuesta.Plantillas) &&
+                    respuesta.Plantillas.length > 0
+                ) {
+
+                    boton.prop("disabled", false);
+
+                    boton.attr(
+                        "title",
+                        "Visualizar contrato"
+                    );
+
+                }
+
+                else {
+
+                    boton.prop("disabled", true);
+
+                    boton.attr(
+                        "title",
+                        "No hay plantillas disponibles"
+                    );
+
+                }
+
+            })
+
+            .fail(function (xhr) {
+
+                boton.prop("disabled", true);
+
+                boton.attr(
+                    "title",
+                    "No se pudo comprobar la disponibilidad"
+                );
+
+                console.error(
+                    "Error al consultar plantillas:",
+                    idTipoContrato,
+                    xhr.status
+                );
+
+            });
+
+    });
+
+        // =====================================================
+    // GENERAR Y MOSTRAR EL PDF
+    // =====================================================
+
+    function generarPDFVistaPrevia(
+        idTipoContrato,
+        idPlantilla
+    ) {
+
+        var solicitudActual = ++versionSolicitud;
+
+        limpiarPDF();
+
+        botonGenerar.prop("disabled", true);
+
+        mostrarMensaje(
+            "Generando vista previa del contrato...",
+            "info"
+        );
+
+
+        // =================================================
+        // CONSTRUIR LA URL DE LA PETICION
+        // =================================================
+
+        var url = urlGenerarPDF +
+
+            "?idTipoContrato=" +
+            encodeURIComponent(idTipoContrato) +
+
+            "&idPlantilla=" +
+            encodeURIComponent(idPlantilla);
+
+
+        // =================================================
+        // SOLICITAR EL PDF AL CONTROLADOR
+        // =================================================
+
+        fetch(url, {
+
+            method: "GET",
+
+            credentials: "same-origin",
+
+            cache: "no-store",
+
+            headers: {
+
+                "X-Requested-With": "XMLHttpRequest"
+
+            }
+
+        })
+
+        .then(function (respuesta) {
+
+            if (!respuesta.ok) {
+
+                throw new Error(
+                    "Error HTTP: " + respuesta.status
+                );
+
+            }
+
+
+            var tipoContenido =
+                respuesta.headers.get("Content-Type");
+
+
+            if (
+                !tipoContenido ||
+                tipoContenido
+                    .toLowerCase()
+                    .indexOf("application/pdf") === -1
+            ) {
+
+                throw new Error(
+                    "La respuesta recibida no es un PDF."
+                );
+
+            }
+
+
+            return respuesta.blob();
+
+        })
+
+        .then(function (pdf) {
+
+            // Ignorar respuestas de solicitudes anteriores
+            // si el modal ya fue cerrado o se solicito otro PDF.
+
+            if (solicitudActual !== versionSolicitud) {
+
+                return;
+
+            }
+
+
+            if (pdf.size === 0) {
+
+                throw new Error(
+                    "El documento generado esta vacio."
+                );
+
+            }
+
+
+            // CREAR URL TEMPORAL DEL PDF
+
+            urlPDFActual =
+                URL.createObjectURL(pdf);
+
+
+            // MOSTRAR EL DOCUMENTO EN EL IFRAME
+
+            iframe.attr(
+                "src",
+                urlPDFActual
+            );
+
+            contenedorPDF.show();
+
+            mensaje.hide();
+
+        })
+
+        .catch(function (error) {
+
+            if (solicitudActual !== versionSolicitud) {
+
+                return;
+
+            }
+
+            limpiarPDF();
+
+            mostrarMensaje(
+                "No se pudo generar la vista previa " +
+                "del contrato. Intente nuevamente.",
+                "danger"
+            );
+
+            console.error(
+                "ERROR VISTA PREVIA:",
+                error.message
+            );
+
+        })
+
+        .finally(function () {
+
+            if (solicitudActual === versionSolicitud) {
+
+                botonGenerar.prop(
+                    "disabled",
+                    false
+                );
+
+            }
+
+        });
+
+    }
+
+        // =====================================================
+    // ABRIR MODAL DE VISTA PREVIA
+    // =====================================================
+
+    $(".btn-vista-previa-contrato")
+
+        .off("click.vistaPreviaContrato")
+
+        .on("click.vistaPreviaContrato", function () {
+
+            var boton = $(this);
+
+            tipoContratoActual = parseInt(
+
+                boton.attr("data-id-tipo-contrato"),
+
+                10
+
+            );
+
+
+            var solicitudActual = ++versionSolicitud;
+
+
+            // =============================================
+            // LIMPIAR EL CONTENIDO ANTERIOR DEL MODAL
+            // =============================================
+
+            limpiarPDF();
+
+            selector.empty();
+
+            contenedorSelector.hide();
+
+            botonGenerar.prop("disabled", false);
+
+
+            mostrarMensaje(
+                "Consultando plantillas disponibles...",
+                "info"
+            );
+
+
+            modal.modal("show");
+
+
+            // =============================================
+            // RECUPERAR LAS PLANTILLAS DEL TIPO DE CONTRATO
+            // =============================================
+
+            obtenerPlantillas(tipoContratoActual)
+
+                .done(function (respuesta) {
+
+                    if (
+                        solicitudActual !== versionSolicitud
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    if (
+                        !respuesta.Success ||
+                        !Array.isArray(respuesta.Plantillas)
+                    ) {
+
+                        mostrarMensaje(
+                            "No se pudieron obtener las plantillas.",
+                            "danger"
+                        );
+
+                        return;
+
+                    }
+
+
+                    var plantillas =
+                        respuesta.Plantillas;
+
+
+                    // =====================================
+                    // CASO 1: NO HAY PLANTILLAS DISPONIBLES
+                    // =====================================
+
+                    if (plantillas.length === 0) {
+
+                        mostrarMensaje(
+                            "No existen plantillas disponibles " +
+                            "para este tipo de contrato.",
+                            "warning"
+                        );
+
+                        boton.prop("disabled", true);
+
+                        return;
+
+                    }
+
+
+                    // =====================================
+                    // CASO 2: EXISTE UNA SOLA PLANTILLA
+                    // =====================================
+
+                    if (plantillas.length === 1) {
+
+                        generarPDFVistaPrevia(
+
+                            tipoContratoActual,
+
+                            plantillas[0].IdPlantilla
+
+                        );
+
+                        return;
+
+                    }
+
+
+                    // =====================================
+                    // CASO 3: EXISTEN VARIAS PLANTILLAS
+                    // =====================================
+
+                    $.each(
+
+                        plantillas,
+
+                        function (indice, plantilla) {
+
+                            $("<option>")
+
+                                .val(
+                                    plantilla.IdPlantilla
+                                )
+
+                                .text(
+                                    plantilla.Nombre
+                                )
+
+                                .appendTo(selector);
+
+                        }
+
+                    );
+
+
+                    mensaje.hide();
+
+                    contenedorSelector.show();
+
+                })
+
+
+                .fail(function (xhr) {
+
+                    if (
+                        solicitudActual !== versionSolicitud
+                    ) {
+
+                        return;
+
+                    }
+
+                    mostrarMensaje(
+                        "Ocurrió un error al consultar " +
+                        "las plantillas disponibles.",
+                        "danger"
+                    );
+
+                    console.error(
+                        "ERROR PLANTILLAS:",
+                        xhr.status
+                    );
+
+                });
+
+        });
+
+        // =====================================================
+    // GENERAR PDF DE LA PLANTILLA SELECCIONADA
+    // =====================================================
+
+    botonGenerar
+
+        .off("click.vistaPreviaContrato")
+
+        .on("click.vistaPreviaContrato", function () {
+
+            var idPlantilla = parseInt(
+
+                selector.val(),
+
+                10
+
+            );
+
+
+            if (
+                !idPlantilla ||
+                tipoContratoActual <= 0
+            ) {
+
+                mostrarMensaje(
+                    "Selecciona una plantilla válida.",
+                    "warning"
+                );
+
+                return;
+
+            }
+
+
+            generarPDFVistaPrevia(
+
+                tipoContratoActual,
+
+                idPlantilla
+
+            );
+
+        });
+
+        // =====================================================
+    // INVALIDAR SOLICITUDES AL CERRAR EL MODAL
+    // =====================================================
+
+    modal
+
+        .off("hide.bs.modal.vistaPreviaContrato")
+
+        .on(
+            "hide.bs.modal.vistaPreviaContrato",
+            function () {
+
+                versionSolicitud++;
+
+            }
+        );
+
+
+    // =====================================================
+    // LIMPIAR EL MODAL DESPUES DE CERRARLO
+    // =====================================================
+
+    modal
+
+        .off("hidden.bs.modal.vistaPreviaContrato")
+
+        .on(
+            "hidden.bs.modal.vistaPreviaContrato",
+            function () {
+
+                limpiarPDF();
+
+                selector.empty();
+
+                contenedorSelector.hide();
+
+                mensaje.hide();
+
+                botonGenerar.prop("disabled", false);
+
+                tipoContratoActual = 0;
+
+            }
+        );
+
+
+})();
+
+
 
 </script>
