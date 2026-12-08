@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2010/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
   <AutoRefresh>0</AutoRefresh>
   <DataSources>
     <DataSource Name="dtsPersonalRecontratacion">
@@ -207,7 +207,7 @@
       </rd:DataSetInfo>
     </DataSet>
   </DataSets>
-
+  <ReportSections>
     <ReportSection>
       <Body>
         <ReportItems>
@@ -3034,7 +3034,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>C.p.                 ING. MIGUEL ANGEL LEE RODRIGUEZ-DIRECTOR</Value>
+                    <Value>C.p.                 MTRA. ANGELICA CAJERO MARTINEZ - DIRECTORA</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontFamily>Montserrat</FontFamily>
@@ -3050,28 +3050,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>                       ING. JORGE JAVIER ORTIZ CAMACHO-SUBDIRECTOR DE SERVICIOS ADMINISTRATIVOS</Value>
-                    <Style>
-                      <FontStyle>Normal</FontStyle>
-                      <FontFamily>Montserrat</FontFamily>
-                      <FontSize>5pt</FontSize>
-                      <FontWeight>Normal</FontWeight>
-                      <TextDecoration>None</TextDecoration>
-                      <Color>#000000</Color>
-                    </Style>
-                  </TextRun>
-                </TextRuns>
-                <LeftIndent>0cm</LeftIndent>
-                <RightIndent>0.16581cm</RightIndent>
-                <Style>
-                  <TextAlign>Left</TextAlign>
-                  <LineHeight>14pt</LineHeight>
-                </Style>
-              </Paragraph>
-              <Paragraph>
-                <TextRuns>
-                  <TextRun>
-                    <Value>                       MTRA. ERIKA TAPIA DE LA ROSA -JEFA DEL DEPARTAMENTO DE RECURSOS HUMANOS</Value>
+                    <Value>                        MTRO. ERNESTO VAZQUEZ OLVERA - JEFE DEL DEPARTAMENTO DE RECURSOS HUMANOS</Value>
                     <Style>
                       <FontStyle>Normal</FontStyle>
                       <FontFamily>Montserrat</FontFamily>
@@ -3374,7 +3353,13 @@
         </Style>
       </Page>
     </ReportSection>
-
+  </ReportSections>
+  <ReportParametersLayout>
+    <GridLayoutDefinition>
+      <NumberOfColumns>4</NumberOfColumns>
+      <NumberOfRows>2</NumberOfRows>
+    </GridLayoutDefinition>
+  </ReportParametersLayout>
   <rd:ReportUnitType>Cm</rd:ReportUnitType>
   <rd:ReportID>ed99111d-37be-4a85-a6e6-0be7e5a79761</rd:ReportID>
 </Report>
