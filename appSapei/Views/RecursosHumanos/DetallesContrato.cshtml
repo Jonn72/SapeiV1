@@ -201,6 +201,21 @@
             }
         }
     }
+
+    //Nueva funcion para la vistaContratoDInamico
+    function vistaContratoDinamico(ID) {
+
+        $("#divCargando").show();
+        $("#divPDF").hide();
+
+        $('#divPDF').load(
+            '../../../../Reportes/ContratoDinamico?psID=' + ID,
+            displaySection
+        );
+    }
+
+
+
     /*
         function guardar(FechaCreacion, RFC, ClaveArea, TipoContrato) {
             var status = "6";

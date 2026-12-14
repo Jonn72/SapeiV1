@@ -1686,7 +1686,7 @@ namespace Sapei
 
             return loReporte.ExportaReporte();
         }
-
+        
         public byte[] RegresaDatosHorarioFacilitador(int psID)
         {
             DataTable ldtDatos;
@@ -1740,6 +1740,82 @@ namespace Sapei
             loReporte = new Sapei.Reportes.Reporte(this.RutaReportes);
             Personal loDatos = new Personal(_oSistema);
             loReporte.AgregaOrigenMapeo("DataSet1", loDatos.RegresaDatosPersonalContratoHonorarios(psID));
+
+
+            // =========================================
+            // IDENTIFICAR LA PLANTILLA
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"]
+                    != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0][
+                            "id_plantilla"
+                        ]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR PARAMETROS AL RDLC
+                // =====================================
+
+                foreach (
+                    DataRow loClausula
+                    in loClausulas.Rows
+                )
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula[
+                                "parametro_rdlc"
+                            ]
+                        ).Trim();
+
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula[
+                                "texto"
+                            ]
+                        );
+
+
+                    if (
+                        !string.IsNullOrWhiteSpace(
+                            lsParametro
+                        )
+                    )
+                    {
+                        loReporte.AgregaParametro(
+                            lsParametro,
+                            lsTexto
+                        );
+                    }
+                }
+            }
+
             return loReporte.ExportaReporte();
         }
 
@@ -1794,8 +1870,470 @@ namespace Sapei
             }
 
             loReporte.AgregaOrigenMapeo("DataSet1", ldtDatos);
+
+            // =========================================
+            // IDENTIFICAR PLANTILLA DEL CONTRATO
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"]
+                    != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0][
+                            "id_plantilla"
+                        ]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR CLAUSULAS AL RDLC
+                // =====================================
+
+                foreach (
+                    DataRow loClausula
+                    in loClausulas.Rows
+                )
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula[
+                                "parametro_rdlc"
+                            ]
+                        ).Trim();
+
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula[
+                                "texto"
+                            ]
+                        );
+
+
+                    if (
+                        !string.IsNullOrWhiteSpace(
+                            lsParametro
+                        )
+                    )
+                    {
+                        loReporte.AgregaParametro(
+                            lsParametro,
+                            lsTexto
+                        );
+                    }
+                }
+            }
+
             return loReporte.ExportaReporte();
 
+        }
+
+        //regresa el PDF de contrato certificaciones ingles CIN
+        public byte[] RegresaDatosContratoCertificacionesIngles(int psID)
+        {
+            Sapei.Reportes.Reporte loReporte;
+
+            loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+            Personal loDatos =
+                new Personal(_oSistema);
+
+
+            DataTable ldtDatos =
+                loDatos
+                    .RegresaDatosPersonalContratoCertificacionesIngles(
+                        psID
+                    );
+
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+            //agregamos los parametros al PDF 
+            // =========================================
+            // IDENTIFICAR PLANTILLA
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"]
+                    != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0][
+                            "id_plantilla"
+                        ]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR PARAMETROS AL RDLC
+                // =====================================
+
+                foreach (
+                    DataRow loClausula
+                    in loClausulas.Rows
+                )
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula[
+                                "parametro_rdlc"
+                            ]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula[
+                                "texto"
+                            ]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+
+            return loReporte.ExportaReporte();
+        }
+
+        //creamos el metodo del PDF para el contato de Globales Segunda Lengua
+        public byte[] RegresaDatosContratoGlobalesIngles(int psID)
+        {
+            Sapei.Reportes.Reporte loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+            Personal loDatos =
+                new Personal(_oSistema);
+
+            DataTable ldtDatos =
+                loDatos.RegresaDatosPersonalContratoGlobalesIngles(
+                    psID
+                );
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"] != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0]["id_plantilla"]
+                    );
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+                foreach (DataRow loClausula in loClausulas.Rows)
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula["parametro_rdlc"]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula["texto"]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+            return loReporte.ExportaReporte();
+        }
+
+        //creamos el metodo de RegresaDatosContratoSegundaLengua 
+        public byte[] RegresaDatosContratoSegundaLengua(int psID)
+        {
+            Sapei.Reportes.Reporte loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+            Personal loDatos =
+                new Personal(_oSistema);
+
+            DataTable ldtDatos =
+                loDatos.RegresaDatosPersonalContratoSegundaLengua(
+                    psID
+                );
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"] != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0]["id_plantilla"]
+                    );
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+                foreach (DataRow loClausula in loClausulas.Rows)
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula["parametro_rdlc"]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula["texto"]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+            return loReporte.ExportaReporte();
+        }
+
+        //creamos el metodo de RegresaDAatosContratoMaestria
+        public byte[] RegresaDatosContratoMaestria(int psID)
+        {
+            Sapei.Reportes.Reporte loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+            Personal loDatos =
+                new Personal(_oSistema);
+
+            DataTable ldtDatos =
+                loDatos.RegresaDatosPersonalContratoMaestria(
+                    psID
+                );
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"] != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0]["id_plantilla"]
+                    );
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+                foreach (DataRow loClausula in loClausulas.Rows)
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula["parametro_rdlc"]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula["texto"]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+            return loReporte.ExportaReporte();
+        }
+
+        //creamos el metodo para regresar los datos del contrato de propedeutico 
+        public byte[] RegresaDatosContratoPropedeutico(int psID)
+        {
+            Sapei.Reportes.Reporte loReporte;
+
+            loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+            Personal loDatos =
+                new Personal(_oSistema);
+
+
+            DataTable ldtDatos =
+                loDatos
+                    .RegresaDatosPersonalContratoPropedeutico(
+                        psID
+                    );
+
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+            //agregamos los parametros al PDF 
+            // =========================================
+            // IDENTIFICAR PLANTILLA
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"]
+                    != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0][
+                            "id_plantilla"
+                        ]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR PARAMETROS AL RDLC
+                // =====================================
+
+                foreach (
+                    DataRow loClausula
+                    in loClausulas.Rows
+                )
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula[
+                                "parametro_rdlc"
+                            ]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula[
+                                "texto"
+                            ]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+
+            return loReporte.ExportaReporte();
         }
 
         public byte[] RegresaDatosContratoGeneralFE(int psID)
@@ -1849,9 +2387,357 @@ namespace Sapei
             }
 
             loReporte.AgregaOrigenMapeo("DataSet1", ldtDatos);
+
+            // =========================================
+            // IDENTIFICAR PLANTILLA DEL CONTRATO
+            // =========================================
+
+            DataTable loPlantilla =
+                loDatos.RegresaPlantillaContrato(
+                    psID
+                );
+
+            if (
+                loPlantilla != null &&
+                loPlantilla.Rows.Count > 0 &&
+                loPlantilla.Rows[0]["id_plantilla"] != DBNull.Value
+            )
+            {
+                int liIdPlantilla =
+                    Convert.ToInt32(
+                        loPlantilla.Rows[0]["id_plantilla"]
+                    );
+
+
+                // =====================================
+                // RECUPERAR CLAUSULAS DE LA PLANTILLA
+                // =====================================
+
+                DataTable loClausulas =
+                    loDatos.RegresaClausulasPlantilla(
+                        liIdPlantilla
+                    );
+
+
+                // =====================================
+                // ENVIAR PARAMETROS AL RDLC
+                // =====================================
+
+                foreach (DataRow loClausula in loClausulas.Rows)
+                {
+                    string lsParametro =
+                        Convert.ToString(
+                            loClausula["parametro_rdlc"]
+                        );
+
+                    string lsTexto =
+                        Convert.ToString(
+                            loClausula["texto"]
+                        );
+
+                    loReporte.AgregaParametro(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+
             return loReporte.ExportaReporte();
 
         }
+
+      
+        // CONSTRUIR DATOS GENERICOS PARA VISTA PREVIA DE CONTRATOS
+        private DataTable ConstruirDatosVistaPreviaContrato(
+            string psClaveTipo
+        )
+        {
+            DataTable ldtDatos = new DataTable();
+
+            Dictionary<string, string> loValores =
+                new Dictionary<string, string>()
+                {
+            { "id", "0" },
+            { "tipo_personal", "HONORARIOS (MUESTRA)" },
+            { "nombre", "NOMBRE DEL PERSONAL" },
+            { "calle", "CALLE DEL DOMICILIO" },
+            { "numero", "NUMERO" },
+            { "colonia", "COLONIA" },
+            { "cod_post", "00000" },
+            { "ciudad_localidad", "CIUDAD O LOCALIDAD" },
+            { "nombre_entidad", "ENTIDAD FEDERATIVA" },
+            { "genero", "NO APLICA" },
+            { "telefono", "TELEFONO DEL PERSONAL" },
+            { "rfc", "RFC DEL PERSONAL" },
+            { "curp", "CURP DEL PERSONAL" },
+            { "horas_semanales", "0" },
+            { "total_neto", "0.00" },
+            { "monto_letra", "CERO PESOS 00/100 M.N." },
+            { "total_contrato", "0.00" },
+            { "total_contrato_letra", "CERO PESOS 00/100 M.N." },
+            { "periodo_inicio_letra", "FECHA DE INICIO" },
+            { "periodo_fin_letra", "FECHA DE TERMINACION" },
+            { "testigo", "NOMBRE DEL TESTIGO" },
+            { "area", "AREA DE ADSCRIPCION" },
+
+            // No generar firmas electronicas ni codigos QR
+            { "cadena_personal", "" },
+            { "qr_personal", "" },
+            { "cadena_jefe", "" },
+            { "qr_jefe", "" },
+            { "cadena_sub_admin", "" },
+            { "qr_sub_admin", "" },
+            { "cadena_rh", "" },
+            { "qr_rh", "" },
+            { "cadena_dir", "" },
+            { "qr_dir", "" },
+
+            // Identificacion del documento de muestra
+            { "folio", "MUESTRA" },
+            { "año", DateTime.Now.Year.ToString() },
+            { "tipo_contrato", psClaveTipo },
+            {
+                "fecha_contrato_generado",
+                "VISTA PREVIA - DOCUMENTO SIN VALIDEZ CONTRACTUAL"
+            },
+            { "fecha_contrato_descrita", "FECHA DEL CONTRATO" }
+                };
+
+
+            // =====================================================
+            // 1. CREAR LAS COLUMNAS DEL DATASET
+            // =====================================================
+
+            foreach (
+                KeyValuePair<string, string> loCampo
+                in loValores
+            )
+            {
+                ldtDatos.Columns.Add(
+                    loCampo.Key,
+                    typeof(string)
+                );
+            }
+
+
+            // =====================================================
+            // 2. CREAR UNA FILA CON LOS VALORES GENERICOS
+            // =====================================================
+
+            DataRow loFila = ldtDatos.NewRow();
+
+            foreach (
+                KeyValuePair<string, string> loCampo
+                in loValores
+            )
+            {
+                loFila[loCampo.Key] = loCampo.Value;
+            }
+
+
+            // =====================================================
+            // 3. AGREGAR LA FILA AL DATATABLE
+            // =====================================================
+
+            ldtDatos.Rows.Add(loFila);
+
+
+            return ldtDatos;
+        }
+
+       
+        // GENERAR PDF DE VISTA PREVIA DE CONTRATO
+        public byte[] RegresaVistaPreviaContrato(
+            string psClaveTipo,
+            DataTable poClausulas
+        )
+        {
+            // =====================================================
+            // 1. CREAR EL REPORTE
+            // =====================================================
+
+            Sapei.Reportes.Reporte loReporte =
+                new Sapei.Reportes.Reporte(
+                    this.RutaReportes
+                );
+
+
+            // =====================================================
+            // 2. CONSTRUIR LOS DATOS GENERICOS
+            // =====================================================
+
+            DataTable ldtDatos =
+                ConstruirDatosVistaPreviaContrato(
+                    psClaveTipo
+                );
+
+
+            // =====================================================
+            // 3. ENVIAR LOS DATOS AL RDLC
+            // =====================================================
+
+            loReporte.AgregaOrigenMapeo(
+                "DataSet1",
+                ldtDatos
+            );
+
+
+            // =====================================================
+            // 4. VALIDAR LAS CLAUSULAS RECIBIDAS
+            // =====================================================
+
+            if (
+                poClausulas == null ||
+                poClausulas.Rows.Count == 0
+            )
+            {
+                throw new Exception(
+                    "La plantilla no tiene clausulas configuradas."
+                );
+            }
+
+
+            Dictionary<string, string> loParametros =
+                new Dictionary<string, string>(
+                    StringComparer.OrdinalIgnoreCase
+                );
+
+
+            // =====================================================
+            // 5. RECUPERAR LOS PARAMETROS Y TEXTOS
+            // =====================================================
+
+            foreach (DataRow loClausula in poClausulas.Rows)
+            {
+                string lsParametro =
+                    Convert.ToString(
+                        loClausula["parametro_rdlc"]
+                    ).Trim();
+
+                string lsTexto =
+                    Convert.ToString(
+                        loClausula["texto"]
+                    );
+
+                if (!string.IsNullOrWhiteSpace(lsParametro))
+                {
+                    loParametros.Add(
+                        lsParametro,
+                        lsTexto
+                    );
+                }
+            }
+
+
+            // =====================================================
+            // 6. IDENTIFICAR EL ARCHIVO RDLC
+            // =====================================================
+
+            string lsArchivoRDLC =
+                System.IO.Path.GetFileName(
+                    this.RutaReportes
+                );
+
+            bool lbContratoGeneral =
+                string.Equals(
+                    lsArchivoRDLC,
+                    "ContratoGeneral.rdlc",
+                    StringComparison.OrdinalIgnoreCase
+                );
+
+            bool lbContratoHonorarios =
+                string.Equals(
+                    lsArchivoRDLC,
+                    "ContratoDocenteHonorarios.rdlc",
+                    StringComparison.OrdinalIgnoreCase
+                );
+
+
+            // =====================================================
+            // 7. AGREGAR LA CLAUSULA DE FORMA DE PAGO
+            // =====================================================
+
+            string lsFormaPago;
+
+            if (
+                !loParametros.TryGetValue(
+                    "Clausula6FormaPago",
+                    out lsFormaPago
+                )
+            )
+            {
+                throw new Exception(
+                    "No se encontro la clausula de forma de pago."
+                );
+            }
+
+            if (
+                !lbContratoGeneral &&
+                string.IsNullOrWhiteSpace(lsFormaPago)
+            )
+            {
+                throw new Exception(
+                    "La clausula de forma de pago esta vacia."
+                );
+            }
+
+            loReporte.AgregaParametro(
+                "Clausula6FormaPago",
+                lsFormaPago
+            );
+
+
+            // =====================================================
+            // 8. AGREGAR LA CLAUSULA DE OFICIO CUANDO CORRESPONDA
+            // =====================================================
+
+            if (lbContratoGeneral)
+            {
+                string lsOficio;
+
+                if (
+                    !loParametros.TryGetValue(
+                        "Clausula4Oficio",
+                        out lsOficio
+                    ) ||
+                    string.IsNullOrWhiteSpace(lsOficio)
+                )
+                {
+                    throw new Exception(
+                        "No se encontro el oficio del contrato general."
+                    );
+                }
+
+                loReporte.AgregaParametro(
+                    "Clausula4Oficio",
+                    lsOficio
+                );
+            }
+
+
+            // =====================================================
+            // 9. PARAMETRO NO UTILIZADO DE DOCENTES HONORARIOS
+            // =====================================================
+
+            if (lbContratoHonorarios)
+            {
+                loReporte.AgregaParametro(
+                    "Clausula4Oficio",
+                    "NO APLICA"
+                );
+            }
+
+
+            // =====================================================
+            // 10. EXPORTAR EL REPORTE A PDF
+            // =====================================================
+
+            return loReporte.ExportaReporte();
+        }
+
+
+
         #endregion
     }
 }

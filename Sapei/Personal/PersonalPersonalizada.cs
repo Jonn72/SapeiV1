@@ -452,7 +452,209 @@ namespace Sapei
 
         #region Recontratacion
 
-        
+        //creamos RegresaPlantillaContrato 
+        public DataTable RegresaPlantillaContrato(int psID)
+        {
+            DataTable ldtTabla = new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+
+            using (var loConexion =
+                new ManejaConexion(_oSistema.Conexion))
+            {
+                loParametros.Add(
+                    new ParametrosSQL(
+                        "@psID",
+                        psID
+                    )
+                );
+
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                    .EjecutaProcedimientoAlmacenadoDataReader(
+                        "pac_rh_regresa_plantilla_contrato",
+                        loParametros
+                    )
+                );
+            }
+
+
+            return ldtTabla;
+        }
+
+        //creamos RegresaClausulasPlantilla 
+        public DataTable RegresaClausulasPlantilla(int idPlantilla)
+        {
+            DataTable ldtTabla = new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+
+            using (var loConexion =
+                new ManejaConexion(_oSistema.Conexion))
+            {
+                loParametros.Add(
+                    new ParametrosSQL(
+                        "@idPlantilla",
+                        idPlantilla
+                    )
+                );
+
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                    .EjecutaProcedimientoAlmacenadoDataReader(
+                        "pac_rh_regresa_clausulas_plantilla",
+                        loParametros
+                    )
+                );
+            }
+
+
+            return ldtTabla;
+        }
+
+
+        //mostramos la lista de las plantillas del contrato 
+        public DataTable RegresaListaPlantillasContrato()
+        {
+            DataTable ldtTabla =
+                new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+
+            using (var loConexion =
+                new ManejaConexion(
+                    _oSistema.Conexion
+                ))
+            {
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                    .EjecutaProcedimientoAlmacenadoDataReader(
+                        "pac_rh_lista_plantillas_contrato",
+                        loParametros
+                    )
+                );
+            }
+
+
+            return ldtTabla;
+        }
+
+        //regresa la lista de tipos de contrato
+        public DataTable RegresaListaTiposContrato()
+        {
+            DataTable ldtTabla =
+                new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+
+            using (var loConexion =
+                new ManejaConexion(
+                    _oSistema.Conexion
+                ))
+            {
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                    .EjecutaProcedimientoAlmacenadoDataReader(
+                        "pac_rh_lista_tipos_contrato",
+                        loParametros
+                    )
+                );
+            }
+
+
+            return ldtTabla;
+        }
+
+        //regresa plantillas de tipo de contrato
+        public DataTable RegresaPlantillasTipoContrato(int idTipoContrato)
+        {
+            DataTable ldtTabla =
+                new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+
+            using (var loConexion =
+                new ManejaConexion(
+                    _oSistema.Conexion
+                ))
+            {
+                loParametros.Add(
+                    new ParametrosSQL(
+                        "@idTipoContrato",
+                        idTipoContrato
+                    )
+                );
+
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                    .EjecutaProcedimientoAlmacenadoDataReader(
+                        "pac_rh_regresa_plantillas_tipo_contrato",
+                        loParametros
+                    )
+                );
+            }
+
+
+            return ldtTabla;
+        }
+
+        //actualizamos las clausulas del contrato 
+        public void ActualizaClausulaContrato(int idClausula,int idPlantilla,string texto)
+        {
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+
+            loParametros.Add(
+                new ParametrosSQL(
+                    "@idClausula",
+                    idClausula
+                )
+            );
+
+
+            loParametros.Add(
+                new ParametrosSQL(
+                    "@idPlantilla",
+                    idPlantilla
+                )
+            );
+
+
+            loParametros.Add(
+                new ParametrosSQL(
+                    "@texto",
+                    texto
+                )
+            );
+
+
+            using (var loConexion =
+                new ManejaConexion(
+                    _oSistema.Conexion
+                ))
+            {
+                _oSistema.Conexion
+                    .EjecutaComandoProcedimientoAlmacenado( //nos sirve para UPDATE
+                        "pam_rh_actualiza_clausula_contrato",
+                        loParametros
+                    );
+            }
+        }
+
 
         public DataTable RegresaHorarioSimple(int psID, string psPeriodo, string psRFC)
         {
@@ -720,6 +922,151 @@ namespace Sapei
             }
             return ldtTabla;
         }
+
+        //regresa datospersonalContratoCertificacionesIngles CIN
+        public DataTable RegresaDatosPersonalContratoCertificacionesIngles(int psID)
+        {
+            DataTable ldtTabla = new DataTable();
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+            using (
+                var loConexion =
+                    new ManejaConexion(_oSistema.Conexion)
+            )
+            {
+                loParametros.Add(
+                    new ParametrosSQL(
+                        "@id",
+                        psID
+                    )
+                );
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                        .EjecutaProcedimientoAlmacenadoDataReader(
+                            "pac_rh_datos_contrato_certificaciones_ingles",
+                            loParametros
+                        )
+                );
+            }
+
+            return ldtTabla;
+        }
+
+        //creamos le metodo de RegresaDatosPersonalContratoGlobalesIngles
+        public DataTable RegresaDatosPersonalContratoGlobalesIngles(int psID)
+        {
+            DataTable ldtTabla = new DataTable();
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+            using (
+                var loConexion =
+                    new ManejaConexion(_oSistema.Conexion)
+            )
+            {
+                loParametros.Add(
+                    new ParametrosSQL(
+                        "@id",
+                        psID
+                    )
+                );
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                        .EjecutaProcedimientoAlmacenadoDataReader(
+                            "pac_rh_datos_contrato_globales_ingles",
+                            loParametros
+                        )
+                );
+            }
+
+            return ldtTabla;
+        }
+
+        //regresa datosPersonalContratoMaestria
+        public DataTable RegresaDatosPersonalContratoMaestria(int psID)
+        {
+            DataTable ldtTabla = new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+            using (var loConexion =
+                new ManejaConexion(_oSistema.Conexion))
+            {
+                loParametros.Add(
+                    new ParametrosSQL("@id", psID)
+                );
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                        .EjecutaProcedimientoAlmacenadoDataReader(
+                            "pac_rh_datos_contrato_maestria",
+                            loParametros
+                        )
+                );
+            }
+
+            return ldtTabla;
+        }
+
+        //creamos el metodo de RegresaDatosPersonalSegundaLengua
+        public DataTable RegresaDatosPersonalContratoSegundaLengua(int psID)
+        {
+            DataTable ldtTabla = new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+            using (var loConexion =
+                new ManejaConexion(_oSistema.Conexion))
+            {
+                loParametros.Add(
+                    new ParametrosSQL("@id", psID)
+                );
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                        .EjecutaProcedimientoAlmacenadoDataReader(
+                            "pac_rh_datos_contrato_segunda_lengua",
+                            loParametros
+                        )
+                );
+            }
+
+            return ldtTabla;
+        }
+
+        //creamos el metodo de RegreaDatosPersonalContratoPropedeutico 
+        public DataTable RegresaDatosPersonalContratoPropedeutico(int psID)
+        {
+            DataTable ldtTabla = new DataTable();
+
+            List<ParametrosSQL> loParametros =
+                new List<ParametrosSQL>();
+
+            using (var loConexion =
+                new ManejaConexion(_oSistema.Conexion))
+            {
+                loParametros.Add(
+                    new ParametrosSQL("@id", psID)
+                );
+
+                ldtTabla.Load(
+                    _oSistema.Conexion
+                        .EjecutaProcedimientoAlmacenadoDataReader(
+                            "pac_rh_datos_contrato_propedeutico",
+                            loParametros
+                        )
+                );
+            }
+
+            return ldtTabla;
+        }
+
+
 
         public DataTable RegresaDatosHorarioPersonalFacilitadorFE(int psID)
         {

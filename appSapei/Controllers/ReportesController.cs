@@ -1,4 +1,5 @@
-﻿using Sapei;
+﻿using appSapei.App_Start;
+using Sapei;
 using Sapei.Framework.BaseDatos;
 using Sapei.Framework.Utilerias;
 using Sapei.Reportes;
@@ -373,7 +374,167 @@ namespace appSapei.Controllers
 			}
 		}
 
-		public PartialViewResult ContratoDocenteAsimilados(string psPeriodo, string psRFC)
+        //contrato dinamico obtiene la plantilla mediante RegresaPlantillaContrato, construye la ruta del archivo rdlc y dependiendo de la clave_tipo llama a un método diferente para generar el contrato, finalmente regresa la vista parcial con el visor de pdf
+        public PartialViewResult ContratoDinamico(int psID)
+        {
+            try
+            {
+                ReportesGenerales loReporte =
+                    new ReportesGenerales(
+                        SesionSapei.Sistema
+                    );
+
+                Personal loPersonal =
+                    new Personal(
+                        SesionSapei.Sistema
+                    );
+
+
+                DataTable loPlantilla =
+                    loPersonal.RegresaPlantillaContrato(
+                        psID
+                    );
+
+
+                if (
+                    loPlantilla == null ||
+                    loPlantilla.Rows.Count == 0 ||
+                    loPlantilla.Rows[0]["archivo_rdlc"]
+                        == DBNull.Value
+                )
+                {
+                    throw new Exception(
+                        "No existe una plantilla de contrato configurada para esta solicitud."
+                    );
+                }
+
+
+                string lsArchivoRDLC =
+                    Convert.ToString(
+                        loPlantilla.Rows[0][
+                            "archivo_rdlc"
+                        ]
+                    );
+
+
+                string lsClaveTipo =
+                    Convert.ToString(
+                        loPlantilla.Rows[0][
+                            "clave_tipo"
+                        ]
+                    );
+
+
+                string path =
+                    Path.Combine(
+                        Server.MapPath(
+                            "~/Reportes/RDLC/DocumentosOficiales/"
+                        ),
+                        lsArchivoRDLC
+                    );
+
+
+                loReporte.RutaReportes = path;
+
+
+                byte[] laReporte;
+
+
+                switch (lsClaveTipo)
+                {
+                    case "CIN":
+
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoCertificacionesIngles(
+                                    psID
+                                );
+
+                        break;
+
+						
+
+                    //agregamos el case del contrato de globales ingles
+                    case "GSL":
+
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoGlobalesIngles(
+                                    psID
+                                );
+
+                        break;
+
+                    //agregamos el case de contrato de segunda lengua
+                    case "SLE":
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoSegundaLengua(
+                                    psID
+                                );
+                        break;
+
+                    //agregamos el case de contrato de maestria
+                    case "MAE":
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoMaestria(
+                                    psID
+                                );
+                        break;
+                   
+                    //agregamos el case de contrato de propedeutico
+                    case "CPR":
+                        laReporte =
+                            loReporte
+                                .RegresaDatosContratoPropedeutico(
+                                    psID
+                                );
+                        break;
+					
+
+                    default:
+
+                        throw new Exception(
+                            "El tipo de contrato aún no está implementado en el generador dinámico."
+                        );
+                }
+
+
+                ViewData["pdfbase64"] =
+                    Convert.ToBase64String(
+                        laReporte
+                    );
+
+                ViewData["mensaje"] =
+                    "Documento generado correctamente";
+
+
+                return PartialView(
+                    "../Generales/VisorPDF"
+                );
+            }
+            catch (Exception ex)
+            {
+                Sapei.Framework
+                    .Utilerias
+                    .Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+                ViewData["mensaje"] =
+                    "Error al descargar reporte";
+
+                return PartialView(
+                    "AvisosGenerales",
+                    "Generales"
+                );
+            }
+        }
+
+
+
+        public PartialViewResult ContratoDocenteAsimilados(string psPeriodo, string psRFC)
 		{
 			try
 			{
@@ -452,7 +613,351 @@ namespace appSapei.Controllers
 				return PartialView("AvisosGenerales", "Generales");
 			}
 		}
-		#endregion
+        #endregion
 
-	}
+        #region VistaPreviaContrato
+
+      
+        // OBTENER LAS PLANTILLAS PERMITIDAS PARA VISTA PREVIA
+        private List<DataRow> RegresaPlantillasVistaPrevia(
+            Personal poDatos,
+            int idTipoContrato
+        )
+        {
+            List<DataRow> loResultado =
+                new List<DataRow>();
+
+
+            // =====================================================
+            // 1. VALIDAR QUE EL TIPO DE CONTRATO ESTE ACTIVO
+            // =====================================================
+
+            DataTable loTipos =
+                poDatos.RegresaListaTiposContrato();
+
+            bool lbTipoActivo = false;
+
+            foreach (DataRow loTipo in loTipos.Rows)
+            {
+                if (
+                    Convert.ToInt32(
+                        loTipo["id_tipo_contrato"]
+                    ) == idTipoContrato
+                )
+                {
+                    lbTipoActivo = true;
+                    break;
+                }
+            }
+
+            if (!lbTipoActivo)
+            {
+                return loResultado;
+            }
+
+
+            // =====================================================
+            // 2. RECUPERAR LAS PLANTILLAS DEL TIPO DE CONTRATO
+            // =====================================================
+
+            DataTable loPlantillas =
+                poDatos.RegresaPlantillasTipoContrato(
+                    idTipoContrato
+                );
+
+
+            // =====================================================
+            // 3. DEFINIR LOS ARCHIVOS RDLC PERMITIDOS
+            // =====================================================
+
+            HashSet<string> loArchivosPermitidos =
+                new HashSet<string>()
+                {
+            "ContratoGeneral.rdlc",
+            "ContratoDocenteHonorarios.rdlc",
+            "ContratoFacilitadorCLE.rdlc",
+            "ContratoCertificacionesIngles.rdlc",
+            "ContratoGlobalesIngles.rdlc",
+            "ContratoAlemanFrances.rdlc",
+            "ContratoChino.rdlc"
+                };
+
+
+            // =====================================================
+            // 4. FILTRAR LAS PLANTILLAS DISPONIBLES
+            // =====================================================
+
+            foreach (DataRow loFila in loPlantillas.Rows)
+            {
+                if (
+                    loFila["id_plantilla"] == DBNull.Value ||
+                    loFila["archivo_rdlc"] == DBNull.Value
+                )
+                {
+                    continue;
+                }
+
+                string lsArchivoRDLC =
+                    Convert.ToString(
+                        loFila["archivo_rdlc"]
+                    ).Trim();
+
+
+                if (
+                    !loArchivosPermitidos.Contains(
+                        lsArchivoRDLC
+                    )
+                )
+                {
+                    continue;
+                }
+
+
+                loResultado.Add(loFila);
+            }
+
+
+            return loResultado;
+        }
+
+       
+        // OBTENER PLANTILLAS DISPONIBLES PARA VISTA PREVIA
+        [HttpGet][SessionExpire(Sapei.Framework.Configuracion.enmRolUsuario.DRH)]
+        public JsonResult ObtenerPlantillasVistaPrevia(
+            int idTipoContrato
+        )
+        {
+            try
+            {
+                Response.Cache.SetNoStore();
+
+                List<object> loPlantillas =
+                    new List<object>();
+
+
+                using (
+                    var loConexion =
+                        new ManejaConexion(
+                            SesionSapei.Sistema.Conexion
+                        )
+                )
+                {
+                    Personal loDatos =
+                        new Personal(
+                            SesionSapei.Sistema
+                        );
+
+
+                    List<DataRow> loFilas =
+                        RegresaPlantillasVistaPrevia(
+                            loDatos,
+                            idTipoContrato
+                        );
+
+
+                    foreach (DataRow loFila in loFilas)
+                    {
+                        loPlantillas.Add(
+                            new
+                            {
+                                IdPlantilla =
+                                    Convert.ToInt32(
+                                        loFila["id_plantilla"]
+                                    ),
+
+                                Nombre =
+                                    Convert.ToString(
+                                        loFila["plantilla"]
+                                    )
+                            }
+                        );
+                    }
+                }
+
+
+                return Json(
+                    new
+                    {
+                        Success = true,
+                        Plantillas = loPlantillas
+                    },
+                    JsonRequestBehavior.AllowGet
+                );
+            }
+
+            catch (Exception ex)
+            {
+                Sapei.Framework.Utilerias.Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+
+                return Json(
+                    new
+                    {
+                        Success = false,
+                        Mensaje =
+                            "No se pudieron obtener las plantillas."
+                    },
+                    JsonRequestBehavior.AllowGet
+                );
+            }
+        }
+
+      
+        // GENERAR VISTA PREVIA DEL CONTRATO SELECCIONADO
+        [HttpGet][SessionExpire(Sapei.Framework.Configuracion.enmRolUsuario.DRH)]
+        public ActionResult VistaPreviaContrato(
+            int idTipoContrato,
+            int idPlantilla
+        )
+        {
+            try
+            {
+                Response.Cache.SetNoStore();
+
+                string lsArchivoRDLC;
+                string lsClaveTipo;
+
+                DataTable loClausulas;
+
+
+                // =================================================
+                // 1. RECUPERAR Y VALIDAR LA PLANTILLA
+                // =================================================
+
+                using (
+                    var loConexion =
+                        new ManejaConexion(
+                            SesionSapei.Sistema.Conexion
+                        )
+                )
+                {
+                    Personal loDatos =
+                        new Personal(
+                            SesionSapei.Sistema
+                        );
+
+
+                    List<DataRow> loPlantillas =
+                        RegresaPlantillasVistaPrevia(
+                            loDatos,
+                            idTipoContrato
+                        );
+
+
+                    DataRow loPlantilla =
+                        loPlantillas.Find(
+                            fila =>
+                                Convert.ToInt32(
+                                    fila["id_plantilla"]
+                                ) == idPlantilla
+                        );
+
+
+                    if (loPlantilla == null)
+                    {
+                        return HttpNotFound(
+                            "La plantilla no esta disponible."
+                        );
+                    }
+
+
+                    lsArchivoRDLC =
+                        Convert.ToString(
+                            loPlantilla["archivo_rdlc"]
+                        ).Trim();
+
+
+                    lsClaveTipo =
+                        Convert.ToString(
+                            loPlantilla["clave"]
+                        ).Trim();
+
+
+                    // =============================================
+                    // 2. RECUPERAR LAS CLAUSULAS GUARDADAS
+                    // =============================================
+
+                    loClausulas =
+                        loDatos.RegresaClausulasPlantilla(
+                            idPlantilla
+                        );
+                }
+
+
+                // =================================================
+                // 3. CONSTRUIR LA RUTA DEL ARCHIVO RDLC
+                // =================================================
+
+                string lsRuta =
+                    Path.Combine(
+                        Server.MapPath(
+                            "~/Reportes/RDLC/DocumentosOficiales/"
+                        ),
+                        lsArchivoRDLC
+                    );
+
+
+                if (!System.IO.File.Exists(lsRuta))
+                {
+                    return HttpNotFound(
+                        "No se encontro el archivo de la plantilla."
+                    );
+                }
+
+
+                // =================================================
+                // 4. CREAR EL GENERADOR DE REPORTES
+                // =================================================
+
+                ReportesGenerales loReporte =
+                    new ReportesGenerales(
+                        SesionSapei.Sistema
+                    );
+
+
+                loReporte.RutaReportes = lsRuta;
+
+
+                // =================================================
+                // 5. GENERAR EL PDF DE VISTA PREVIA
+                // =================================================
+
+                byte[] laReporte =
+                    loReporte.RegresaVistaPreviaContrato(
+                        lsClaveTipo,
+                        loClausulas
+                    );
+
+
+                // =================================================
+                // 6. DEVOLVER EL PDF AL NAVEGADOR
+                // =================================================
+
+                return File(
+                    laReporte,
+                    "application/pdf"
+                );
+            }
+
+            catch (Exception ex)
+            {
+                Sapei.Framework.Utilerias.Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+
+                return new HttpStatusCodeResult(
+                    500,
+                    "No se pudo generar la vista previa."
+                );
+            }
+        }
+
+
+
+        #endregion
+
+    }
 }

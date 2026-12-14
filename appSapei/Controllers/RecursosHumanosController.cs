@@ -374,6 +374,287 @@ namespace appSapei.Controllers
             }
         }
 
+        #region AdministracionContratos
+
+
+        [SessionExpire(Sapei.Framework.Configuracion.enmRolUsuario.DRH)]
+        public PartialViewResult AdministracionContratos()
+        {
+            try
+            {
+                using (var loConexion =
+                    new ManejaConexion(
+                        SesionSapei.Sistema.Conexion
+                    ))
+                {
+                    Personal loDatos =
+                        new Personal(
+                            SesionSapei.Sistema
+                        );
+
+
+                    DataTable loDt =
+                        loDatos
+                            .RegresaListaTiposContrato();
+
+
+                    ViewData["TablaContratos"] =
+                        loDt;
+                }
+
+
+                return PartialView(
+                    "AdministracionContratos"
+                );
+            }
+            catch (Exception ex)
+            {
+                Sapei.Framework.Utilerias.Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+
+                return PartialView(
+                    "Index"
+                );
+            }
+        }
+
+        //vista parcial para editar contratos que sera cargado dentro del modal mediante AJAX
+        [SessionExpire(Sapei.Framework.Configuracion.enmRolUsuario.DRH)]
+        public PartialViewResult EditarContratoAdministracion(int idTipoContrato)
+        {
+            try
+            {
+                using (var loConexion =
+                    new ManejaConexion(
+                        SesionSapei.Sistema.Conexion
+                    ))
+                {
+                    Personal loDatos =
+                        new Personal(
+                            SesionSapei.Sistema
+                        );
+
+
+                    // =========================================
+                    // 1. OBTENEMOS LAS PLANTILLAS DEL TIPO DE CONTRATO
+                    // =========================================
+
+                    DataTable loPlantillas =
+                        loDatos.RegresaPlantillasTipoContrato(
+                            idTipoContrato
+                        );
+
+
+                    // =========================================
+                    // 2. CREAR CONTENEDOR PARA LAS CLAUSULAS
+                    // =========================================
+
+                    Dictionary<int, DataTable>
+                        loClausulasPorPlantilla =
+                        new Dictionary<int, DataTable>();
+
+
+                    // =========================================
+                    // 3. RECORREREMOS CADA PLANTILLA
+                    // =========================================
+
+                    foreach (DataRow loFila in loPlantillas.Rows)
+                    {
+                        if (
+                            loFila["id_plantilla"]
+                            == DBNull.Value
+                        )
+                        {
+                            continue;
+                        }
+
+
+                        int liIdPlantilla =
+                            Convert.ToInt32(
+                                loFila["id_plantilla"]
+                            );
+
+
+                        // =====================================
+                        // 4. CONSULTAR CLAUSULAS DE ESA
+                        //    PLANTILLA PROVENIENTES DE LA BASE DE DATOS
+                        // =====================================
+
+                        DataTable loClausulas =
+                            loDatos
+                            .RegresaClausulasPlantilla(
+                                liIdPlantilla
+                            );
+
+
+                        // =====================================
+                        // 5. GUARDARLAS USANDO EL ID
+                        //    DE LA PLANTILLA CORRESPONDIENTE
+                        // =====================================
+
+                        loClausulasPorPlantilla[
+                            liIdPlantilla
+                        ] = loClausulas;
+                    }
+
+
+                    // =========================================
+                    // 6. ENVIAMOS TODO A LA VISTA, TANTO PLANTILLAS COMO LAS CLAUSULAS DE CADA PLANTILLA
+                    // =========================================
+
+                    ViewData["PlantillasContrato"] =
+                        loPlantillas;
+
+                    ViewData["ClausulasPorPlantilla"] =
+                        loClausulasPorPlantilla;
+                }
+
+
+                return PartialView(
+                    "EditarContratoAdministracion"
+                );
+            }
+            catch (Exception ex)
+            {
+                Sapei.Framework.Utilerias.Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+
+                return PartialView(
+                    "Index"
+                );
+            }
+        }
+
+        //creamos el JsonResult para guardar los cambios realizados en la vista de editar contrato
+        [HttpPost]
+        [SessionExpire(Sapei.Framework.Configuracion.enmRolUsuario.DRH)]
+        public JsonResult GuardarClausulasContrato(GuardarClausulasContratoRequest modelo)
+        {
+            try
+            {
+                if (
+                    modelo == null ||
+                    modelo.IdPlantilla <= 0 ||
+                    modelo.Clausulas == null ||
+                    modelo.Clausulas.Count == 0
+                )
+                {
+                    return Json(
+                        new
+                        {
+                            Success = false,
+                            Mensaje =
+                                "No se recibieron cláusulas para guardar."
+                        }
+                    );
+                }
+
+
+                using (var loConexion =
+                    new ManejaConexion(
+                        SesionSapei.Sistema.Conexion
+                    ))
+                {
+                    Personal loDatos =
+                        new Personal(
+                            SesionSapei.Sistema
+                        );
+
+
+                    foreach (
+                        ClausulaContratoRequest clausula
+                        in modelo.Clausulas
+                    )
+                    {
+                        if (clausula.IdClausula <= 0)
+                        {
+                            continue;
+                        }
+
+
+                        loDatos.ActualizaClausulaContrato(
+                            clausula.IdClausula,
+                            modelo.IdPlantilla,
+                            clausula.Texto ?? ""
+                        );
+                    }
+                }
+
+
+                return Json(
+                    new
+                    {
+                        Success = true,
+                        Mensaje =
+                            "Las cláusulas se guardaron correctamente."
+                    }
+                );
+            }
+            catch (Exception ex)
+            {
+                Sapei.Framework.Utilerias.Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+
+                return Json(
+                    new
+                    {
+                        Success = false,
+                        Mensaje =
+                            "Ocurrió un error al guardar las cláusulas."
+                    }
+                );
+            }
+        }
+
+        //obtener clausulas plantilla para recuperarlas
+        [HttpGet]
+        [SessionExpire(Sapei.Framework.Configuracion.enmRolUsuario.DRH)]
+        public JsonResult ObtenerClausulasPlantilla(int idPlantilla)
+        {
+            try
+            {
+                using (var loConexion =
+                    new ManejaConexion(
+                        SesionSapei.Sistema.Conexion
+                    ))
+                {
+                    Personal loDatos =
+                        new Personal(
+                            SesionSapei.Sistema
+                        );
+
+
+                    DataTable loDt =
+                        loDatos
+                        .RegresaClausulasPlantilla(
+                            idPlantilla
+                        );
+
+
+                    return ManejoMensajesJson
+                        .RegresaJsonTabla(loDt);
+                }
+            }
+            catch (Exception ex)
+            {
+                Sapei.Framework.Utilerias.Funciones
+                    .FuncionesWeb
+                    .ManejaExcepcion(ex);
+
+
+                return ManejoMensajesJson
+                    .RegresaMensajeJsonErrorServidor();
+            }
+        }
+
+        #endregion
+
         public PartialViewResult DetallesContrato(int psID = 0)
         {
             try
